@@ -29,7 +29,7 @@ Before using the extension, ensure you have:
 
 ## Installation
 
-1. Install the extension from the Visual Studio Code marketplace
+To install version 5.0.20 from its VSIX package, open the Command Palette, run **Extensions: Install from VSIX...**, and select the package.
 
 ## User Interface
 
@@ -118,4 +118,8 @@ Click Here to Dive Into Our Step-by-Step Video Guide.
 
 ### Version 5.0.20
 
-- Integrates the 5.0.12 analysis modes and file commands into the fork. Removes the experimental benchmark from the extension.
+This fork builds on Mustafa Ribeiro de Almeida Neto’s MN-Análise 5.0.4. In that version, users selected code in the editor and sent it to ChatGPT, Gemini, or Ollama for analysis.
+
+- **Analysis scope.** Keep using the editor selection, or analyze the entire active file, a list of files, or a folder of PHP and JavaScript files. Each file receives its own analysis.
+- **CWE references and review.** Choose the auditor alone (Baseline), add local CWE guidance retrieved with BM25 (RAG), or have a reviewer check the auditor’s findings against the source code (RAG + Reviewer).
+- **Reports.** All four analysis commands use the same report view. File list and folder analyses also save one JSONL record per processed file.
