@@ -1,93 +1,61 @@
-const vscode = require("vscode");
+const vscode = require('vscode');
 const Config = require('./config');
 const CodeAnalyzerService = require('./codeAnalyzerService');
+const { registerAnalysisCommands } = require('./fileCommands');
+const { contributes } = require('./package.json');
 
 class MnAnaliseTreeItem extends vscode.TreeItem {
-  constructor(label, command) {
-    super(label);
-    this.command = command;
-    this.contextValue = 'mnAnaliseItem';
-  }
+    constructor(command) {
+        super(command.title);
+        this.command = command;
+        this.contextValue = 'mnAnaliseItem';
+    }
 }
 
 class MnAnaliseTreeDataProvider {
-  getTreeItem(element) {
-    return element;
-  }
-  getChildren(element) {
-    if (!element) {
-      return [
-        new MnAnaliseTreeItem('Search vulnerabilities', {
-          command: 'mn-analise.analyzeCodeCommand',
-          title: 'Search vulnerabilities',
-        }),
-        new MnAnaliseTreeItem('Settings', {
-          command: 'workbench.action.openSettings',
-          title: 'Open Settings',
-          arguments: ['@ext:MustafaNeto.mn-analise']
-        })
-      ];
+    getTreeItem(element) {
+        return element;
     }
-    return [];
-  }
+
+    getChildren(element) {
+        if (element) return [];
+        return [
+            ...contributes.commands.map(command => new MnAnaliseTreeItem(command)),
+            new MnAnaliseTreeItem({
+                command: 'workbench.action.openSettings',
+                title: 'Settings',
+                arguments: ['@ext:MustafaNeto.mn-analise']
+            })
+        ];
+    }
 }
 
-/**
- * @param {vscode.ExtensionContext} context
- */
+async function selectMode() {
+    const config = vscode.workspace.getConfiguration('mn-analise');
+    const modes = contributes.configuration.properties['mn-analise.analysisMode'].enum;
+    const mode = await vscode.window.showQuickPick(modes, {
+        title: 'Analysis mode · Current: ' + Config.analysisMode
+    });
+    if (mode) {
+        const target = vscode.workspace.workspaceFolders
+            ? vscode.ConfigurationTarget.Workspace : vscode.ConfigurationTarget.Global;
+        await config.update('analysisMode', mode, target);
+    }
+}
+
 function activate(context) {
-  const codeAnalyzer = new CodeAnalyzerService();
-
-  // Tree View
-  const treeDataProvider = new MnAnaliseTreeDataProvider();
-  vscode.window.registerTreeDataProvider('mnAnaliseView', treeDataProvider);
-
-  // Verificar configurações iniciais
-  if (!Config.openaiApiKey && !Config.geminiApiKey) {
-    vscode.window.showWarningMessage(
-      'Please configure either OpenAI or Gemini API key in the extension settings.'
+    const service = new CodeAnalyzerService();
+    context.subscriptions.push(
+        service,
+        vscode.window.registerTreeDataProvider('mnAnaliseView', new MnAnaliseTreeDataProvider()),
+        vscode.commands.registerCommand('mn-analise.mode', selectMode)
     );
-  }
-
-  let disposable = vscode.commands.registerCommand(
-    'mn-analise.analyzeCodeCommand',
-    async function () {
-      const editor = vscode.window.activeTextEditor;
-      if (!editor) {
-        vscode.window.showErrorMessage('No active text editor found.');
-        return;
-      }
-
-      const selectedCode = editor.document.getText(editor.selection);
-      if (selectedCode.length === 0) {
-        vscode.window.showErrorMessage('Please select some code to analyze.');
-        return;
-      }
-
-      try {
-        await vscode.window.withProgress(
-          {
-            location: vscode.ProgressLocation.Notification,
-            title: 'Analyzing code...',
-            cancellable: false,
-          },
-          async () => {
-            await codeAnalyzer.analyzeCode(selectedCode);
-          }
-        );
-      } catch (error) {
-        // O erro já é tratado no serviço
-        console.error('Error in command execution:', error);
-      }
+    registerAnalysisCommands(context, service);
+    try {
+        Config.validateApiKeys();
+    } catch (error) {
+        vscode.window.showWarningMessage(error.message);
     }
-  );
-
-  context.subscriptions.push(disposable);
 }
 
-function deactivate() {}
-
-module.exports = {
-  activate,
-  deactivate,
-};
+module.exports = { activate };

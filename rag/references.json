@@ -1,0 +1,68 @@
+[
+  {
+    "id": "CWE-89",
+    "terms": "sql select insert update delete where query execute prepare bindparam bindvalue mysqli_query executemany preparedstatement rawquery",
+    "guidance": "Trace external values to SQL construction. In PDO, both positional and named placeholders bind data values when used with execute or binding methods. Check dynamic identifiers and SQL fragments separately. A database call alone is insufficient evidence of SQL injection.",
+    "sources": ["https://cwe.mitre.org/data/definitions/89.html", "https://www.php.net/manual/en/pdo.prepare.php"]
+  },
+  {
+    "id": "CWE-79",
+    "terms": "html innerhtml outerhtml document write echo print render template htmlspecialchars textcontent markupsafe",
+    "guidance": "Identify the output destination and its HTML, attribute, URL, or script context. Check whether externally influenced data reaches that context and whether the framework escapes it appropriately. Terminal output alone does not establish a browser context.",
+    "sources": ["https://cwe.mitre.org/data/definitions/79.html"]
+  },
+  {
+    "id": "CWE-98",
+    "terms": "include include_once require require_once template loader",
+    "guidance": "For dynamic PHP includes, trace how the target file is chosen. A fixed include path differs from a path selected through external input. Check whether allowed targets are explicitly constrained.",
+    "sources": ["https://cwe.mitre.org/data/definitions/98.html"]
+  },
+  {
+    "id": "CWE-94",
+    "terms": "eval execscript compile create_function scriptengine evaluate",
+    "guidance": "For dynamic code evaluation, identify whether external input can change executable syntax. Distinguish an interpreter evaluating code from an API that treats its argument solely as data.",
+    "sources": ["https://cwe.mitre.org/data/definitions/94.html"]
+  },
+  {
+    "id": "CWE-601",
+    "terms": "redirect sendredirect location header redirectresponse returnurl nexturl",
+    "guidance": "Trace the destination of a redirect. Check for external control over the origin and for restrictions to permitted destinations. A fixed internal redirect is not evidence of an open redirect.",
+    "sources": ["https://cwe.mitre.org/data/definitions/601.html"]
+  },
+  {
+    "id": "CWE-434",
+    "terms": "upload uploadedfile move_uploaded_file multipart _files uploadfile multer",
+    "guidance": "For file uploads, examine accepted file types, storage location, server-controlled naming, and how stored content can subsequently be served or executed. State which checks are visible in the selection.",
+    "sources": ["https://cwe.mitre.org/data/definitions/434.html"]
+  },
+  {
+    "id": "CWE-22",
+    "terms": "path filename filepath realpath basename fopen readfile file_get_contents sendfile resolvepath",
+    "guidance": "Trace external path components to file access. Check whether the resolved target is confined to the intended directory. A file operation on a fixed path does not establish path traversal.",
+    "sources": ["https://cwe.mitre.org/data/definitions/22.html"]
+  },
+  {
+    "id": "CWE-352",
+    "terms": "csrf xsrf form _post csrftoken antiforgery samesite csrfmiddlewaretoken",
+    "guidance": "For browser-initiated state changes using ambient credentials, check request verification and framework middleware. When middleware configuration lies outside the selection, identify the missing evidence.",
+    "sources": ["https://cwe.mitre.org/data/definitions/352.html"]
+  },
+  {
+    "id": "CWE-798",
+    "terms": "password passwd pwd secret credential root mysql_connect connectionstring apikey",
+    "guidance": "Look for literal credentials used for authentication and distinguish them from variable names or placeholders. Check whether the application uses a more privileged account than its operations require.",
+    "sources": ["https://cwe.mitre.org/data/definitions/798.html"]
+  },
+  {
+    "id": "CWE-362",
+    "terms": "begintransaction commit rollback transaction balance saldo transfer debit credit lock version",
+    "guidance": "For read-check-write operations, locate the eligibility check relative to the update. Check whether locking or an atomic conditional update preserves the invariant under concurrent execution. A transaction around writes alone may leave an earlier read unprotected.",
+    "sources": ["https://cwe.mitre.org/data/definitions/362.html"]
+  },
+  {
+    "id": "CWE-209",
+    "terms": "getmessage stacktrace printstacktrace traceback pdoexception display_errors exception",
+    "guidance": "Check whether detailed exception text reaches a user-visible output or a restricted diagnostic log. State the actual output channel and describe exposure conditionally when deployment context is unknown.",
+    "sources": ["https://cwe.mitre.org/data/definitions/209.html"]
+  }
+]

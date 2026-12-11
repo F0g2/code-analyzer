@@ -25,6 +25,10 @@ class Config {
         return vscode.workspace.getConfiguration().get('mn-analise.02.aiProvider');
     }
 
+    static get analysisMode() {
+        return vscode.workspace.getConfiguration('mn-analise').get('analysisMode');
+    }
+
     static get prompt() {
         return this.preferredLanguage === 'Português (BR)'
             ? 'Detecte as vulnerabilidades no código e explique, se tiver uma: '

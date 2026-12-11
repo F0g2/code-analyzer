@@ -10,7 +10,7 @@ The **MN Analise** extension for Visual Studio Code provides comprehensive code 
   - OpenAI's ChatGPT (GPT-3.5-turbo)
   - Google's Gemini AI
   - Local Ollama models (codellama, llama2, mistral, etc.)
-- **Vulnerability Detection:** Analyze selected code snippets for potential vulnerabilities
+- **Vulnerability Detection:** Analyze a selection, the active file, a file list, or a PHP/JavaScript folder
 - **Detailed Explanations:** Receive comprehensive explanations for detected vulnerabilities
 - **Interactive Webview Panel:** View analysis results in a dedicated panel within VS Code
 - **Language Support:** Choose between English and Portuguese (BR) for analysis results
@@ -37,7 +37,7 @@ The extension provides a dedicated sidebar accessible through the VS Code activi
 
 ### Sidebar Features
 - **MN Analise Icon:** Located in the VS Code activity bar (left sidebar)
-- **Search Vulnerabilities:** Quick access to code analysis functionality
+- **Analysis commands:** Review a selection or files and choose the analysis mode
 - **Settings:** Direct link to extension configuration
 - **Clean Interface:** Simple and intuitive navigation
 
@@ -52,7 +52,7 @@ The extension offers several configuration options to customize your experience:
 
 ### 1. Language Settings
 - **Language:** Choose between English and Portuguese (BR) for analysis results
-- This setting affects the language of vulnerability explanations and interface messages
+- This setting affects the language of auditor and reviewer responses
 
 ### 2. AI Provider Selection
 - **ChatGPT (OpenAI):** Use OpenAI's GPT models for analysis
@@ -66,27 +66,19 @@ The extension offers several configuration options to customize your experience:
 
 ## Usage
 
-### Method 1: Using the Sidebar Menu
-1. Look for the **"MN Analise"** icon in the VS Code activity bar (left sidebar)
-2. Click on the icon to open the extension's dedicated sidebar
-3. In the sidebar, you'll find two options:
-   - **"Search vulnerabilities"** - Click to analyze your selected code
-   - **"Settings"** - Quick access to extension configuration
-4. Select the code you want to analyze in your editor
-5. Click "Search vulnerabilities" in the sidebar
-6. View the analysis results in the webview panel
+Configure a provider in **Settings**. Open the MN Analise sidebar or search for **MN-Análise** in the Command Palette.
 
-### Method 2: Using the Command Palette
-1. Configure your preferred settings in the Extension Settings:
-   - **Language:** Choose your preferred language (English or Portuguese)
-   - **AI Provider:** Select your AI provider (ChatGPT, Gemini, or Ollama)
-   - **API Keys:** Set up the corresponding API key(s) for your chosen provider
-   - **Ollama Settings:** (Optional) Configure Ollama settings if using local models
-2. Open a code file in Visual Studio Code
-3. Select the code snippet you wish to analyze
-4. Press `Ctrl+Shift+P` (or `Cmd+Shift+P` on Mac) to open the command palette
-5. Type "Search vulnerabilities" and select the command
-6. View the analysis results in the webview panel
+| Command | Scope |
+| --- | --- |
+| Analyze Selected Code | The current selection in the editor |
+| Analyze Current File | The full document, including unsaved changes |
+| Analyze File List | Each selected file, in turn |
+| Analyze Folder (PHP and JavaScript) | PHP, JS, MJS and CJS files recursively, excluding `.git`, `vendor`, `node_modules` and `bower_components` |
+| Select Analysis Mode | Choose the pipeline for subsequent analyses |
+
+**Baseline** runs the 5.0.20 auditor alone. **RAG** adds up to three local CWE reference notes ranked by BM25 when the code matches indexed terms. **RAG + Reviewer** (default) also sends the original source and auditor response to the same provider for review. Each file is evaluated independently.
+
+Results appear in the Analysis Report panel. List and folder commands also save one JSONL record per processed file. The **Code Analyzer** output channel shows the report path. Cancellation takes effect between files.
 
 ## Video Tutorial 
 
@@ -124,5 +116,6 @@ Click Here to Dive Into Our Step-by-Step Video Guide.
 - API keys and Ollama settings follow in logical order
 - Ensures consistent display order in VS Code settings
 
+### Version 5.0.20
 
-
+- Integrates the 5.0.12 analysis modes and file commands into the fork. Removes the experimental benchmark from the extension.

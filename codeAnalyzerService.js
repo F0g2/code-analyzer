@@ -1,6 +1,7 @@
 const vscode = require('vscode');
 const { GoogleGenerativeAI } = require('@google/generative-ai');
 const Config = require('./config');
+const { evaluate } = require('./analysisPipeline');
 
 class CodeAnalyzerService {
     constructor() {
@@ -15,14 +16,12 @@ class CodeAnalyzerService {
         this.logger.appendLine(`[INFO] ${message}`);
     }
 
-    async analyzeWithChatGPT(code) {
+    async analyzeWithChatGPT(code, instruction) {
         const request = {
             model: 'gpt-3.5-turbo',
             messages: [
-                {
-                    role: 'system',
-                    content: `${Config.prompt} \n${code}\n`,
-                },
+                { role: 'system', content: instruction },
+                { role: 'user', content: code },
             ],
         };
 
@@ -46,17 +45,16 @@ class CodeAnalyzerService {
         return json.choices[0].message.content;
     }
 
-    async analyzeWithGemini(code) {
+    async analyzeWithGemini(code, instruction) {
         const genAI = new GoogleGenerativeAI(Config.geminiApiKey);
         const model = genAI.getGenerativeModel({ model: 'gemini-2.5-flash' });
 
-        const result = await model.generateContent(`${Config.prompt} \n${code}\n`);
+        const result = await model.generateContent(`${instruction}\n${code}`);
         return result.response.text();
     }
 
-    async analyzeWithOllama(code) {
+    async analyzeWithOllama(code, instruction, model) {
         const endpoint = Config.ollamaEndpoint || 'http://localhost:11434';
-        const model = Config.ollamaModel;
 
         const response = await fetch(`${endpoint}/api/generate`, {
             method: 'POST',
@@ -64,8 +62,8 @@ class CodeAnalyzerService {
                 'Content-Type': 'application/json',
             },
             body: JSON.stringify({
-                model: model,
-                prompt: `${Config.prompt} \n${code}\n`,
+                model,
+                prompt: `${instruction}\n${code}`,
                 stream: false
             }),
         });
@@ -80,87 +78,38 @@ class CodeAnalyzerService {
         return json.response;
     }
 
-    async analyzeCode(code) {
-        try {
-            Config.validateApiKeys();
-            this.logInfo('Starting code analysis...');
-
-            let responseMessage;
-            switch (Config.aiProvider) {
-                case 'chatgpt':
-                    responseMessage = await this.analyzeWithChatGPT(code);
-                    break;
-                case 'gemini':
-                    responseMessage = await this.analyzeWithGemini(code);
-                    break;
-                case 'ollama':
-                    responseMessage = await this.analyzeWithOllama(code);
-                    break;
-                default:
-                    throw new Error('Invalid AI provider selected');
+    async analyzeCode(code, result) {
+        Config.validateApiKeys();
+        result.provedor = Config.aiProvider;
+        result.mode = Config.analysisMode;
+        let ask;
+        switch (result.provedor) {
+            case 'chatgpt':
+                ask = this.analyzeWithChatGPT.bind(this);
+                break;
+            case 'gemini':
+                ask = this.analyzeWithGemini.bind(this);
+                break;
+            case 'ollama': {
+                const model = Config.ollamaModel;
+                result.modelo = model;
+                ask = (input, instruction) => this.analyzeWithOllama(input, instruction, model);
+                break;
             }
-
-            this.createResultPanel(responseMessage);
-            this.logInfo('Analysis completed successfully');
-            vscode.window.showInformationMessage('Vulnerability Analysis complete.');
-        } catch (error) {
-            this.logError(`Error during analysis: ${error.message}`);
-            vscode.window.showErrorMessage(`Error analyzing code: ${error.message}`);
-            throw error;
+            default:
+                throw new Error('Invalid AI provider selected');
         }
+        await evaluate(code, result, {
+            ask,
+            prompt: Config.prompt,
+            language: Config.preferredLanguage,
+            log: message => this.logInfo(message)
+        });
     }
 
-    createResultPanel(responseMessage) {
-        const panel = vscode.window.createWebviewPanel(
-            'vulnerabilityAnalysis',
-            'Vulnerability Analysis',
-            vscode.ViewColumn.Beside,
-            {}
-        );
-
-        panel.webview.html = this.generateHtml(responseMessage);
-    }
-
-    generateHtml(responseMessage) {
-        return `
-            <html>
-            <head>
-                <style>
-                    body {
-                        font-family: Arial, sans-serif;
-                        padding: 10px;
-                    }
-                    h1 {
-                        padding: 10px;
-                    }
-                    .content {
-                        font-size: 18px;
-                    }
-                    pre {
-                        white-space: pre-wrap;
-                        max-width: 100%;
-                        overflow: auto;
-                        padding: 10px;
-                    }
-                    .ai-provider {
-                        font-size: 16px;
-                        color: #555;
-                        margin-bottom: 20px;
-                    }
-                </style>
-                <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/default.min.css">
-                <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
-                <script>hljs.highlightAll();</script>
-            </head>
-            <body>
-                <h1>Vulnerability Analysis</h1>
-                <div class="ai-provider">AI Provider: ${Config.aiProvider.toUpperCase()}</div>
-                <div class="content">
-                    <pre><code class="javascript">${responseMessage}</code></pre>
-                </div>
-            </body>
-            </html>`;
+    dispose() {
+        this.logger.dispose();
     }
 }
 
-module.exports = CodeAnalyzerService; 
+module.exports = CodeAnalyzerService;

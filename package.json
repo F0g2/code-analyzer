@@ -3,8 +3,8 @@
   "displayName": "mn-analise",
   "publisher": "MustafaNeto",
   "icon": "assets/extensao-logo.jpg",
-  "description": "Check the security of your code with this extension that integrates Visual Studio Code with ChatGPT",
-  "version": "5.0.4",
+  "description": "Review selected code, files and folders with ChatGPT, Gemini or Ollama and optional CWE references and reviewer.",
+  "version": "5.0.20",
   "engines": {
     "vscode": "^1.84.0"
   },
@@ -17,7 +17,28 @@
     "commands": [
       {
         "command": "mn-analise.analyzeCodeCommand",
-        "title": "Search vulnerabilities"
+        "title": "Analyze Selected Code",
+        "category": "MN-Análise"
+      },
+      {
+        "command": "mn-analise.file",
+        "title": "Analyze Current File",
+        "category": "MN-Análise"
+      },
+      {
+        "command": "mn-analise.list",
+        "title": "Analyze File List",
+        "category": "MN-Análise"
+      },
+      {
+        "command": "mn-analise.folder",
+        "title": "Analyze Folder (PHP and JavaScript)",
+        "category": "MN-Análise"
+      },
+      {
+        "command": "mn-analise.mode",
+        "title": "Select Analysis Mode",
+        "category": "MN-Análise"
       }
     ],
     "viewsContainers": {
@@ -38,7 +59,7 @@
       ]
     },
     "configuration": {
-      "title": "MN-Anlise",
+      "title": "MN-Análise",
       "properties": {
         "mn-analise.01.language": {
           "type": "string",
@@ -49,7 +70,7 @@
           ],
           "enumDescriptions": [
             "English language",
-            "Português brasileiro"
+            "Brazilian Portuguese"
           ],
           "description": "Select your preferred language for code analysis."
         },
@@ -87,6 +108,16 @@
           "type": "string",
           "default": "http://localhost:11434",
           "description": "The Ollama API endpoint URL."
+        },
+        "mn-analise.analysisMode": {
+          "type": "string",
+          "enum": [
+            "Baseline",
+            "RAG",
+            "RAG + Reviewer"
+          ],
+          "default": "RAG + Reviewer",
+          "description": "Analysis pipeline for selected code, files and folders."
         }
       }
     }
@@ -94,7 +125,8 @@
   "scripts": {
     "lint": "eslint .",
     "pretest": "npm run lint",
-    "test": "node ./test/runTest.js"
+    "test": "node ./test/runTest.js",
+    "test:unit": "mocha --ui tdd test/suite/analysis.test.js"
   },
   "devDependencies": {
     "@types/mocha": "^10.0.3",
@@ -108,9 +140,6 @@
     "typescript": "^5.2.2"
   },
   "dependencies": {
-    "@google/generative-ai": "^0.21.0",
-    "highlight.js": "^11.9.0",
-    "node-fetch": "^3.3.2",
-    "openai": "^4.0.0"
+    "@google/generative-ai": "^0.21.0"
   }
 }
